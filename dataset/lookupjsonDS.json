@@ -1,0 +1,40 @@
+{
+	"name": "lookupjsonDS",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "adls_LS",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "Json",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileName": "sql_file_array.json",
+				"fileSystem": "sqlraw"
+			}
+		},
+		"schema": {
+			"type": "object",
+			"properties": {
+				"files_array": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"container": {
+								"type": "string"
+							},
+							"folder": {
+								"type": "string"
+							},
+							"pk_column": {
+								"type": "string"
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

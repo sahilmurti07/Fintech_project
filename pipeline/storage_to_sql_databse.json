@@ -129,7 +129,7 @@
 						}
 					},
 					"dataset": {
-						"referenceName": "Json1",
+						"referenceName": "lookupjsonDS",
 						"type": "DatasetReference"
 					}
 				}
