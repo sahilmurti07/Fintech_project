@@ -11,9 +11,6 @@
 			},
 			"p_folder": {
 				"type": "string"
-			},
-			"p_file": {
-				"type": "string"
 			}
 		},
 		"annotations": [],
