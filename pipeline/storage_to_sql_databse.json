@@ -67,7 +67,17 @@
 							"inputs": [
 								{
 									"referenceName": "adls_ds_rawsql",
-									"type": "DatasetReference"
+									"type": "DatasetReference",
+									"parameters": {
+										"p_contianer": {
+											"value": "@item().container",
+											"type": "Expression"
+										},
+										"p_folder": {
+											"value": "@item().folder",
+											"type": "Expression"
+										}
+									}
 								}
 							],
 							"outputs": [
