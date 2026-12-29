@@ -1,0 +1,20 @@
+{
+	"name": "lastload_sql_ds",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "adls_LS",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "Json",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileName": "sqlserver_lastload.json",
+				"folderPath": "raw_last_date_load",
+				"fileSystem": "raw"
+			}
+		},
+		"schema": {}
+	}
+}
