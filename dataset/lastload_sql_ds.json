@@ -5,14 +5,28 @@
 			"referenceName": "adls_LS",
 			"type": "LinkedServiceReference"
 		},
+		"parameters": {
+			"p_folder": {
+				"type": "string"
+			},
+			"p_file": {
+				"type": "string"
+			}
+		},
 		"annotations": [],
 		"type": "Json",
 		"typeProperties": {
 			"location": {
 				"type": "AzureBlobFSLocation",
-				"fileName": "sqlserver_lastload.json",
-				"folderPath": "raw_last_date_load",
-				"fileSystem": "raw"
+				"fileName": {
+					"value": "@dataset().p_file",
+					"type": "Expression"
+				},
+				"folderPath": {
+					"value": "@dataset().p_folder",
+					"type": "Expression"
+				},
+				"fileSystem": "sqlraw"
 			}
 		},
 		"schema": {}
