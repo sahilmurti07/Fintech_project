@@ -117,14 +117,6 @@
 									"storeSettings": {
 										"type": "AzureBlobFSReadSettings",
 										"recursive": true,
-										"wildcardFolderPath": {
-											"value": "@item().folder",
-											"type": "Expression"
-										},
-										"wildcardFileName": {
-											"value": "@concat(item().table,'_watermark.json')",
-											"type": "Expression"
-										},
 										"enablePartitionDiscovery": false
 									},
 									"formatSettings": {
@@ -137,6 +129,10 @@
 									"parameters": {
 										"p_folder": {
 											"value": "@item().table",
+											"type": "Expression"
+										},
+										"p_file": {
+											"value": "@concat(item(),'_watermark.json')",
 											"type": "Expression"
 										}
 									}
@@ -208,14 +204,6 @@
 									"storeSettings": {
 										"type": "AzureBlobFSReadSettings",
 										"recursive": true,
-										"wildcardFolderPath": {
-											"value": "@item().folder",
-											"type": "Expression"
-										},
-										"wildcardFileName": {
-											"value": "@concat(item(),'_empty.json')",
-											"type": "Expression"
-										},
 										"enablePartitionDiscovery": false
 									},
 									"formatSettings": {
@@ -249,7 +237,7 @@
 											"type": "Expression"
 										},
 										"p_file": {
-											"value": "@concat(item(),'_watermark.json')",
+											"value": "@concat(item(),'_empty.json')",
 											"type": "Expression"
 										}
 									}
