@@ -1,0 +1,37 @@
+{
+	"name": "array_files",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "adls_LS",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "Json",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileName": "array_files.json",
+				"fileSystem": "sqlraw"
+			}
+		},
+		"schema": {
+			"type": "object",
+			"properties": {
+				"files_array": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"container": {
+								"type": "string"
+							},
+							"folder": {
+								"type": "string"
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

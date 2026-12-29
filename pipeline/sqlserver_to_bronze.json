@@ -5,11 +5,18 @@
 			{
 				"name": "ForEachLoopForSqlServer",
 				"type": "ForEach",
-				"dependsOn": [],
+				"dependsOn": [
+					{
+						"activity": "LookupFiles_array",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
 				"userProperties": [],
 				"typeProperties": {
 					"items": {
-						"value": "@pipeline().parameters.tables_array",
+						"value": "@activity('LookupFiles_array').output.firstRow.files_array",
 						"type": "Expression"
 					},
 					"activities": [
@@ -42,7 +49,7 @@
 								"source": {
 									"type": "AzureSqlSource",
 									"sqlReaderQuery": {
-										"value": "select * from dbo.@{item()}",
+										"value": "select * from dbo.@{item().table}\nwhere item().date_column > activity('Lookup_lastload').output\nand item().date_column <= activity('Lookuplatest_date').output",
 										"type": "Expression"
 									},
 									"queryTimeout": "02:00:00",
@@ -73,7 +80,7 @@
 									"type": "DatasetReference",
 									"parameters": {
 										"p_table": {
-											"value": "@item()",
+											"value": "@item().table",
 											"type": "Expression"
 										}
 									}
@@ -85,7 +92,7 @@
 									"type": "DatasetReference",
 									"parameters": {
 										"p_folder": {
-											"value": "@item()",
+											"value": "@item().folder",
 											"type": "Expression"
 										}
 									}
@@ -110,6 +117,14 @@
 									"storeSettings": {
 										"type": "AzureBlobFSReadSettings",
 										"recursive": true,
+										"wildcardFolderPath": {
+											"value": "@item().folder",
+											"type": "Expression"
+										},
+										"wildcardFileName": {
+											"value": "@concat(item().table,'_watermark.json')",
+											"type": "Expression"
+										},
 										"enablePartitionDiscovery": false
 									},
 									"formatSettings": {
@@ -118,7 +133,13 @@
 								},
 								"dataset": {
 									"referenceName": "lastload_sql_ds",
-									"type": "DatasetReference"
+									"type": "DatasetReference",
+									"parameters": {
+										"p_folder": {
+											"value": "@item().table",
+											"type": "Expression"
+										}
+									}
 								}
 							}
 						},
@@ -136,7 +157,66 @@
 							"userProperties": [],
 							"typeProperties": {
 								"source": {
+									"type": "AzureSqlSource",
+									"sqlReaderQuery": {
+										"value": "SELECT CONVERT(VARCHAR(30), MAX([@{item().date_column}]), 127) AS latest_date\nFROM [dbo].[@{item().table}];",
+										"type": "Expression"
+									},
+									"queryTimeout": "02:00:00",
+									"partitionOption": "None"
+								},
+								"dataset": {
+									"referenceName": "AzureSqlDS",
+									"type": "DatasetReference",
+									"parameters": {
+										"p_table": {
+											"value": "@item().table",
+											"type": "Expression"
+										}
+									}
+								},
+								"firstRowOnly": true
+							}
+						},
+						{
+							"name": "Stored procedure1",
+							"type": "SqlServerStoredProcedure",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": []
+						},
+						{
+							"name": "updating_watermarks",
+							"type": "Copy",
+							"dependsOn": [
+								{
+									"activity": "SQLserver_to_ADLS",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
 									"type": "JsonSource",
+									"additionalColumns": {
+										"type": "Expression",
+										"value": "@activity('Lookuplatest_date').output.firstRow.latest_date"
+									},
 									"storeSettings": {
 										"type": "AzureBlobFSReadSettings",
 										"recursive": true,
@@ -146,13 +226,71 @@
 										"type": "JsonReadSettings"
 									}
 								},
-								"dataset": {
-									"referenceName": "latesloadsql",
+								"sink": {
+									"type": "JsonSink",
+									"storeSettings": {
+										"type": "AzureBlobFSWriteSettings"
+									},
+									"formatSettings": {
+										"type": "JsonWriteSettings"
+									}
+								},
+								"enableStaging": false
+							},
+							"inputs": [
+								{
+									"referenceName": "empty_json",
 									"type": "DatasetReference"
 								}
-							}
+							],
+							"outputs": [
+								{
+									"referenceName": "lastload_sql_ds",
+									"type": "DatasetReference",
+									"parameters": {
+										"p_folder": {
+											"value": "@item().folder",
+											"type": "Expression"
+										},
+										"p_file": {
+											"value": "@concat(item(),'_watermark.json')",
+											"type": "Expression"
+										}
+									}
+								}
+							]
 						}
 					]
+				}
+			},
+			{
+				"name": "LookupFiles_array",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "JsonSource",
+						"storeSettings": {
+							"type": "AzureBlobFSReadSettings",
+							"recursive": true,
+							"enablePartitionDiscovery": false
+						},
+						"formatSettings": {
+							"type": "JsonReadSettings"
+						}
+					},
+					"dataset": {
+						"referenceName": "array_files",
+						"type": "DatasetReference"
+					}
 				}
 			}
 		],
@@ -160,9 +298,18 @@
 			"tables_array": {
 				"type": "array",
 				"defaultValue": [
-					"Accounts",
-					"Customers",
-					"Transactions"
+					{
+						"file_name": "Accounts",
+						"timestamp": "updated_at"
+					},
+					{
+						"file_name": "transactions",
+						"timestamp": "updated_at"
+					},
+					{
+						"file_name": "Customers",
+						"timestamp": "updated_at"
+					}
 				]
 			}
 		},
