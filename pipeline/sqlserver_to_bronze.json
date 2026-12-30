@@ -204,14 +204,6 @@
 									"storeSettings": {
 										"type": "AzureBlobFSReadSettings",
 										"recursive": true,
-										"wildcardFolderPath": {
-											"value": "@item().folder",
-											"type": "Expression"
-										},
-										"wildcardFileName": {
-											"value": "@concat(item(),'_empty.json')",
-											"type": "Expression"
-										},
 										"enablePartitionDiscovery": false
 									},
 									"formatSettings": {
@@ -232,7 +224,13 @@
 							"inputs": [
 								{
 									"referenceName": "empty_json",
-									"type": "DatasetReference"
+									"type": "DatasetReference",
+									"parameters": {
+										"p_folder": {
+											"value": "@item().folder",
+											"type": "Expression"
+										}
+									}
 								}
 							],
 							"outputs": [
