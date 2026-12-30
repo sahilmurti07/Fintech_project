@@ -21,85 +21,6 @@
 					},
 					"activities": [
 						{
-							"name": "SQLserver_to_ADLS",
-							"type": "Copy",
-							"dependsOn": [
-								{
-									"activity": "Lookup_lastload",
-									"dependencyConditions": [
-										"Succeeded"
-									]
-								},
-								{
-									"activity": "Lookuplatest_date",
-									"dependencyConditions": [
-										"Succeeded"
-									]
-								}
-							],
-							"policy": {
-								"timeout": "0.12:00:00",
-								"retry": 0,
-								"retryIntervalInSeconds": 30,
-								"secureOutput": false,
-								"secureInput": false
-							},
-							"userProperties": [],
-							"typeProperties": {
-								"source": {
-									"type": "AzureSqlSource",
-									"sqlReaderQuery": {
-										"value": "select * from dbo.@{item().table}\nwhere @{item().date_column} > '@{activity('Lookup_lastload').output.firstRow.last_load}'\nand @{item().date_column} <= '@{activity('Lookuplatest_date').output.firstRow.latest_date}'",
-										"type": "Expression"
-									},
-									"queryTimeout": "02:00:00",
-									"partitionOption": "None"
-								},
-								"sink": {
-									"type": "ParquetSink",
-									"storeSettings": {
-										"type": "AzureBlobFSWriteSettings"
-									},
-									"formatSettings": {
-										"type": "ParquetWriteSettings"
-									}
-								},
-								"enableStaging": false,
-								"translator": {
-									"type": "TabularTranslator",
-									"typeConversion": true,
-									"typeConversionSettings": {
-										"allowDataTruncation": true,
-										"treatBooleanAsNumber": false
-									}
-								}
-							},
-							"inputs": [
-								{
-									"referenceName": "AzureSqlTableToBronze_DS",
-									"type": "DatasetReference",
-									"parameters": {
-										"p_table": {
-											"value": "@item().table",
-											"type": "Expression"
-										}
-									}
-								}
-							],
-							"outputs": [
-								{
-									"referenceName": "ParquetToBronze_DS",
-									"type": "DatasetReference",
-									"parameters": {
-										"p_folder": {
-											"value": "@item().folder",
-											"type": "Expression"
-										}
-									}
-								}
-							]
-						},
-						{
 							"name": "Lookup_lastload",
 							"type": "Lookup",
 							"dependsOn": [],
@@ -176,88 +97,192 @@
 							}
 						},
 						{
-							"name": "updating_watermarks",
-							"type": "Copy",
+							"name": "If Condition1",
+							"type": "IfCondition",
 							"dependsOn": [
 								{
-									"activity": "SQLserver_to_ADLS",
+									"activity": "Lookup_lastload",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								},
+								{
+									"activity": "Lookuplatest_date",
 									"dependencyConditions": [
 										"Succeeded"
 									]
 								}
 							],
-							"policy": {
-								"timeout": "0.12:00:00",
-								"retry": 0,
-								"retryIntervalInSeconds": 30,
-								"secureOutput": false,
-								"secureInput": false
-							},
 							"userProperties": [],
 							"typeProperties": {
-								"source": {
-									"type": "JsonSource",
-									"additionalColumns": [
-										{
-											"name": "last_load",
-											"value": {
-												"value": "@string(activity('Lookuplatest_date').output.firstRow.latest_date)",
-												"type": "Expression"
+								"expression": {
+									"value": "@greater( string(activity('Lookuplatest_date').output.firstRow.latest_date),\n  string(activity('Lookup_lastload').output.firstRow.last_load))",
+									"type": "Expression"
+								},
+								"ifFalseActivities": [
+									{
+										"name": "Wait1",
+										"type": "Wait",
+										"dependsOn": [],
+										"userProperties": [],
+										"typeProperties": {
+											"waitTimeInSeconds": 5
+										}
+									}
+								],
+								"ifTrueActivities": [
+									{
+										"name": "SQLserver_to_ADLS",
+										"type": "Copy",
+										"dependsOn": [],
+										"policy": {
+											"timeout": "0.12:00:00",
+											"retry": 0,
+											"retryIntervalInSeconds": 30,
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"source": {
+												"type": "AzureSqlSource",
+												"sqlReaderQuery": {
+													"value": "select * from dbo.@{item().table}\nwhere @{item().date_column} > '@{activity('Lookup_lastload').output.firstRow.last_load}'\nand @{item().date_column} <= '@{activity('Lookuplatest_date').output.firstRow.latest_date}'",
+													"type": "Expression"
+												},
+												"queryTimeout": "02:00:00",
+												"partitionOption": "None"
+											},
+											"sink": {
+												"type": "ParquetSink",
+												"storeSettings": {
+													"type": "AzureBlobFSWriteSettings"
+												},
+												"formatSettings": {
+													"type": "ParquetWriteSettings"
+												}
+											},
+											"enableStaging": false,
+											"translator": {
+												"type": "TabularTranslator",
+												"typeConversion": true,
+												"typeConversionSettings": {
+													"allowDataTruncation": true,
+													"treatBooleanAsNumber": false
+												}
 											}
-										}
-									],
-									"storeSettings": {
-										"type": "AzureBlobFSReadSettings",
-										"recursive": true,
-										"enablePartitionDiscovery": false
-									},
-									"formatSettings": {
-										"type": "JsonReadSettings"
-									}
-								},
-								"sink": {
-									"type": "JsonSink",
-									"storeSettings": {
-										"type": "AzureBlobFSWriteSettings"
-									},
-									"formatSettings": {
-										"type": "JsonWriteSettings"
-									}
-								},
-								"enableStaging": false
-							},
-							"inputs": [
-								{
-									"referenceName": "empty_json",
-									"type": "DatasetReference",
-									"parameters": {
-										"p_folder": {
-											"value": "@item().folder",
-											"type": "Expression"
 										},
-										"p_file": {
-											"value": "@concat(item().table,'_empty.json')",
-											"type": "Expression"
-										}
-									}
-								}
-							],
-							"outputs": [
-								{
-									"referenceName": "updating_lookup_lastloadDS",
-									"type": "DatasetReference",
-									"parameters": {
-										"p_folder": {
-											"value": "@item().folder",
-											"type": "Expression"
+										"inputs": [
+											{
+												"referenceName": "AzureSqlTableToBronze_DS",
+												"type": "DatasetReference",
+												"parameters": {
+													"p_table": {
+														"value": "@item().table",
+														"type": "Expression"
+													}
+												}
+											}
+										],
+										"outputs": [
+											{
+												"referenceName": "ParquetToBronze_DS",
+												"type": "DatasetReference",
+												"parameters": {
+													"p_folder": {
+														"value": "@item().folder",
+														"type": "Expression"
+													}
+												}
+											}
+										]
+									},
+									{
+										"name": "updating_watermarks",
+										"type": "Copy",
+										"dependsOn": [
+											{
+												"activity": "SQLserver_to_ADLS",
+												"dependencyConditions": [
+													"Succeeded"
+												]
+											}
+										],
+										"policy": {
+											"timeout": "0.12:00:00",
+											"retry": 0,
+											"retryIntervalInSeconds": 30,
+											"secureOutput": false,
+											"secureInput": false
 										},
-										"p_file": {
-											"value": "@concat(item().table,'_watermark.json')",
-											"type": "Expression"
-										}
+										"userProperties": [],
+										"typeProperties": {
+											"source": {
+												"type": "JsonSource",
+												"additionalColumns": [
+													{
+														"name": "last_load",
+														"value": {
+															"value": "@string(activity('Lookuplatest_date').output.firstRow.latest_date)",
+															"type": "Expression"
+														}
+													}
+												],
+												"storeSettings": {
+													"type": "AzureBlobFSReadSettings",
+													"recursive": true,
+													"enablePartitionDiscovery": false
+												},
+												"formatSettings": {
+													"type": "JsonReadSettings"
+												}
+											},
+											"sink": {
+												"type": "JsonSink",
+												"storeSettings": {
+													"type": "AzureBlobFSWriteSettings"
+												},
+												"formatSettings": {
+													"type": "JsonWriteSettings"
+												}
+											},
+											"enableStaging": false
+										},
+										"inputs": [
+											{
+												"referenceName": "empty_json",
+												"type": "DatasetReference",
+												"parameters": {
+													"p_folder": {
+														"value": "@item().folder",
+														"type": "Expression"
+													},
+													"p_file": {
+														"value": "@concat(item().table,'_empty.json')",
+														"type": "Expression"
+													}
+												}
+											}
+										],
+										"outputs": [
+											{
+												"referenceName": "updating_lookup_lastloadDS",
+												"type": "DatasetReference",
+												"parameters": {
+													"p_folder": {
+														"value": "@item().folder",
+														"type": "Expression"
+													},
+													"p_file": {
+														"value": "@concat(item().table,'_watermark.json')",
+														"type": "Expression"
+													}
+												}
+											}
+										]
 									}
-								}
-							]
+								]
+							}
 						}
 					]
 				}
