@@ -229,6 +229,10 @@
 										"p_folder": {
 											"value": "@item().folder",
 											"type": "Expression"
+										},
+										"p_file": {
+											"value": "@concat(item().table,'_empty.json')",
+											"type": "Expression"
 										}
 									}
 								}
@@ -243,7 +247,7 @@
 											"type": "Expression"
 										},
 										"p_file": {
-											"value": "@concat(item(),'_watermark.json')",
+											"value": "@concat(item().table,'_watermark.json')",
 											"type": "Expression"
 										}
 									}
