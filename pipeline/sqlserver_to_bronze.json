@@ -197,10 +197,15 @@
 							"typeProperties": {
 								"source": {
 									"type": "JsonSource",
-									"additionalColumns": {
-										"type": "Expression",
-										"value": "@activity('Lookuplatest_date').output.firstRow.latest_date"
-									},
+									"additionalColumns": [
+										{
+											"name": "last_load",
+											"value": {
+												"value": "@string(activity('Lookuplatest_date').output.firstRow.latest_date)",
+												"type": "Expression"
+											}
+										}
+									],
 									"storeSettings": {
 										"type": "AzureBlobFSReadSettings",
 										"recursive": true,
