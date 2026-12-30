@@ -68,6 +68,11 @@
 									"storeSettings": {
 										"type": "AzureBlobFSReadSettings",
 										"recursive": true,
+										"wildcardFolderPath": {
+											"value": "@item().folder",
+											"type": "Expression"
+										},
+										"wildcardFileName": "*.csv",
 										"enablePartitionDiscovery": false
 									},
 									"formatSettings": {
@@ -100,6 +105,10 @@
 									"parameters": {
 										"p_container": {
 											"value": "@item().container",
+											"type": "Expression"
+										},
+										"p_folder": {
+											"value": "@item().folder",
 											"type": "Expression"
 										}
 									}

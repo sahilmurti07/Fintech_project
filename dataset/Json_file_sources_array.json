@@ -1,0 +1,20 @@
+{
+	"name": "Json_file_sources_array",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "adls_LS",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "Json",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileName": "json_sources_files_array.json",
+				"folderPath": "json_sources",
+				"fileSystem": "raw"
+			}
+		},
+		"schema": {}
+	}
+}
