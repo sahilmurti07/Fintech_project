@@ -128,11 +128,11 @@
 									"type": "DatasetReference",
 									"parameters": {
 										"p_folder": {
-											"value": "@item().table",
+											"value": "@item().folder",
 											"type": "Expression"
 										},
 										"p_file": {
-											"value": "@concat(item(),'_watermark.json')",
+											"value": "@concat(item().table,'_watermark.json')",
 											"type": "Expression"
 										}
 									}
