@@ -1,0 +1,20 @@
+{
+	"name": "source_csv_files_array_ds",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "adls_LS",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "Json",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileName": "source_files_array",
+				"folderPath": "csv_sources",
+				"fileSystem": "raw"
+			}
+		},
+		"schema": {}
+	}
+}
