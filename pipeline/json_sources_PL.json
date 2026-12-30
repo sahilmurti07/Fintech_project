@@ -33,7 +33,7 @@
 				}
 			},
 			{
-				"name": "ForEach1",
+				"name": "ForEachForCopyData",
 				"type": "ForEach",
 				"dependsOn": [
 					{
@@ -68,10 +68,24 @@
 									"storeSettings": {
 										"type": "AzureBlobFSReadSettings",
 										"recursive": true,
+										"wildcardFolderPath": {
+											"value": "@item().folder",
+											"type": "Expression"
+										},
+										"wildcardFileName": "*.json",
 										"enablePartitionDiscovery": false
 									},
 									"formatSettings": {
 										"type": "JsonReadSettings"
+									}
+								},
+								"sink": {
+									"type": "ParquetSink",
+									"storeSettings": {
+										"type": "AzureBlobFSWriteSettings"
+									},
+									"formatSettings": {
+										"type": "ParquetWriteSettings"
 									}
 								},
 								"enableStaging": false
@@ -83,6 +97,22 @@
 									"parameters": {
 										"p_container": {
 											"value": "@item().container",
+											"type": "Expression"
+										},
+										"p_folder": {
+											"value": "@item().folder",
+											"type": "Expression"
+										}
+									}
+								}
+							],
+							"outputs": [
+								{
+									"referenceName": "Parquet_json_sources_sink",
+									"type": "DatasetReference",
+									"parameters": {
+										"p_folder": {
+											"value": "@item().folder",
 											"type": "Expression"
 										}
 									}

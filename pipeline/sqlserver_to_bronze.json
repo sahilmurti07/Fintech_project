@@ -97,7 +97,7 @@
 							}
 						},
 						{
-							"name": "If Condition1",
+							"name": "If ConditionforTakingNewData",
 							"type": "IfCondition",
 							"dependsOn": [
 								{
@@ -121,7 +121,7 @@
 								},
 								"ifFalseActivities": [
 									{
-										"name": "Wait1",
+										"name": "Wait",
 										"type": "Wait",
 										"dependsOn": [],
 										"userProperties": [],
@@ -190,7 +190,7 @@
 												"type": "DatasetReference",
 												"parameters": {
 													"p_folder": {
-														"value": "@item().folder",
+														"value": "@concat('server_data/',item().folder)",
 														"type": "Expression"
 													}
 												}

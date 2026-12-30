@@ -3,7 +3,7 @@
 	"properties": {
 		"activities": [
 			{
-				"name": "Copy data1",
+				"name": "Copydata_api_to bronze",
 				"type": "Copy",
 				"dependsOn": [],
 				"policy": {
