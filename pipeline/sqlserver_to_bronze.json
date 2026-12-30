@@ -156,7 +156,7 @@
 								"source": {
 									"type": "AzureSqlSource",
 									"sqlReaderQuery": {
-										"value": "SELECT CONVERT(VARCHAR(30), MAX([@{item().date_column}]), 127) AS latest_date\nFROM [dbo].[@{item().table}];",
+										"value": "SELECT CONVERT(VARCHAR(30), MAX([@{item().date_column}]), 126) AS latest_date\nFROM [dbo].[@{item().table}];",
 										"type": "Expression"
 									},
 									"queryTimeout": "02:00:00",
