@@ -1,0 +1,16 @@
+{
+	"name": "fintechadf",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "eastus",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "28eb3481-d2af-4bc0-b1b6-8e1430b0f36c",
+		"tenantId": "da6615eb-bb9b-4975-a8ad-6b7c7a248c69"
+	}
+}
