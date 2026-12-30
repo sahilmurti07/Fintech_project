@@ -49,7 +49,7 @@
 								"source": {
 									"type": "AzureSqlSource",
 									"sqlReaderQuery": {
-										"value": "select * from dbo.@{item().table}\nwhere @{item().date_column} > '@{activity('Lookup_lastload').output}'\nand @{item().date_column} <= '@{activity('Lookuplatest_date').output}'",
+										"value": "select * from dbo.@{item().table}\nwhere @{item().date_column} > '@{activity('Lookup_lastload').output.firstRow.last_load}'\nand @{item().date_column} <= '@{activity('Lookuplatest_date').output.firstRow.latest_load}'",
 										"type": "Expression"
 									},
 									"queryTimeout": "02:00:00",
