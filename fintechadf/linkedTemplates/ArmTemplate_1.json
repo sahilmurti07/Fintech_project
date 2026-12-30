@@ -13,7 +13,7 @@
 	},
 	"resources": [
 		{
-			"name": "[concat(parameters('factoryName'), '/Parquet_json_sources_sink')]",
+			"name": "[concat(parameters('factoryName'), '/updating_lookup_lastloadDS')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
 			"properties": {
@@ -24,61 +24,28 @@
 				"parameters": {
 					"p_folder": {
 						"type": "string"
+					},
+					"p_file": {
+						"type": "string"
 					}
 				},
 				"annotations": [],
-				"type": "Parquet",
+				"type": "Json",
 				"typeProperties": {
 					"location": {
 						"type": "AzureBlobFSLocation",
+						"fileName": {
+							"value": "@dataset().p_file",
+							"type": "Expression"
+						},
 						"folderPath": {
 							"value": "@dataset().p_folder",
 							"type": "Expression"
 						},
-						"fileSystem": "bronze"
-					},
-					"compressionCodec": "snappy"
-				},
-				"schema": [
-					{
-						"name": "account_id",
-						"type": "UTF8"
-					},
-					{
-						"name": "customer_id",
-						"type": "UTF8"
-					},
-					{
-						"name": "branch_id",
-						"type": "UTF8"
-					},
-					{
-						"name": "account_type",
-						"type": "UTF8"
-					},
-					{
-						"name": "currency",
-						"type": "UTF8"
-					},
-					{
-						"name": "opening_date",
-						"type": "DATE"
-					},
-					{
-						"name": "available_balance",
-						"type": "DECIMAL",
-						"precision": 18,
-						"scale": 2
-					},
-					{
-						"name": "account_status",
-						"type": "UTF8"
-					},
-					{
-						"name": "updated_at",
-						"type": "INT96"
+						"fileSystem": "sqlraw"
 					}
-				]
+				},
+				"schema": {}
 			},
 			"dependsOn": []
 		},
@@ -424,9 +391,7 @@
 				},
 				"annotations": []
 			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/datasets/Parquet_json_sources_sink')]"
-			]
+			"dependsOn": []
 		},
 		{
 			"name": "[concat(parameters('factoryName'), '/sqlserver_to_bronze')]",
@@ -756,7 +721,9 @@
 				},
 				"annotations": []
 			},
-			"dependsOn": []
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/updating_lookup_lastloadDS')]"
+			]
 		},
 		{
 			"name": "[concat(parameters('factoryName'), '/storage_to_sql_databse')]",
