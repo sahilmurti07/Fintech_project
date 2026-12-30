@@ -288,25 +288,6 @@
 				}
 			}
 		],
-		"parameters": {
-			"tables_array": {
-				"type": "array",
-				"defaultValue": [
-					{
-						"file_name": "Accounts",
-						"timestamp": "updated_at"
-					},
-					{
-						"file_name": "transactions",
-						"timestamp": "updated_at"
-					},
-					{
-						"file_name": "Customers",
-						"timestamp": "updated_at"
-					}
-				]
-			}
-		},
 		"annotations": []
 	}
 }
