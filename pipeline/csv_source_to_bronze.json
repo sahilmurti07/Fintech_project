@@ -74,7 +74,7 @@
 									}
 								},
 								"fieldList": [
-									"childItems"
+									"exists"
 								],
 								"storeSettings": {
 									"type": "AzureBlobFSReadSettings",
@@ -100,14 +100,21 @@
 							"userProperties": [],
 							"typeProperties": {
 								"expression": {
-									"value": "@equals(length(activity('Get Metadataforbronze').output.childItems), 0)\n",
+									"value": "@not(activity('Get Metadataforbronze').output.exists)",
 									"type": "Expression"
 								},
 								"ifFalseActivities": [
 									{
 										"name": "Scriptcsvskipped",
 										"type": "Script",
-										"dependsOn": [],
+										"dependsOn": [
+											{
+												"activity": "Execute Pipeline For Csv",
+												"dependencyConditions": [
+													"Succeeded"
+												]
+											}
+										],
 										"policy": {
 											"timeout": "0.12:00:00",
 											"retry": 0,
@@ -131,6 +138,32 @@
 												}
 											],
 											"scriptBlockExecutionTimeout": "02:00:00"
+										}
+									},
+									{
+										"name": "Execute Pipeline For Csv",
+										"type": "ExecutePipeline",
+										"dependsOn": [],
+										"policy": {
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"pipeline": {
+												"referenceName": "new_file_ingested_pl_for csv",
+												"type": "PipelineReference"
+											},
+											"waitOnCompletion": true,
+											"parameters": {
+												"p_container": {
+													"value": "@item().container",
+													"type": "Expression"
+												},
+												"p_folder": {
+													"value": "@item().folder",
+													"type": "Expression"
+												}
+											}
 										}
 									}
 								],

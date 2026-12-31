@@ -74,7 +74,7 @@
 									}
 								},
 								"fieldList": [
-									"childItems"
+									"exists"
 								],
 								"storeSettings": {
 									"type": "AzureBlobFSReadSettings",
@@ -100,13 +100,15 @@
 							"userProperties": [],
 							"typeProperties": {
 								"expression": {
-									"value": "@equals(length(activity('Get Metadata bronze json').output.childItems),0)",
+									"value": "@not(activity('Get Metadata bronze json').output.exists)\n",
 									"type": "Expression"
 								},
 								"ifFalseActivities": [
 									{
 										"name": "Script_json_skipped",
 										"type": "Script",
+										"state": "Inactive",
+										"onInactiveMarkAs": "Succeeded",
 										"dependsOn": [],
 										"policy": {
 											"timeout": "0.12:00:00",
@@ -131,6 +133,32 @@
 												}
 											],
 											"scriptBlockExecutionTimeout": "02:00:00"
+										}
+									},
+									{
+										"name": "Execute Pipeline1",
+										"type": "ExecutePipeline",
+										"dependsOn": [],
+										"policy": {
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"pipeline": {
+												"referenceName": "jsonPL_For_newfile",
+												"type": "PipelineReference"
+											},
+											"waitOnCompletion": true,
+											"parameters": {
+												"p_container": {
+													"value": "@item().container",
+													"type": "Expression"
+												},
+												"p_folder": {
+													"value": "@item().folder\n",
+													"type": "Expression"
+												}
+											}
 										}
 									}
 								],
