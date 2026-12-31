@@ -121,12 +121,32 @@
 								},
 								"ifFalseActivities": [
 									{
-										"name": "Wait",
-										"type": "Wait",
+										"name": "audit_for_skipped",
+										"type": "Script",
 										"dependsOn": [],
+										"policy": {
+											"timeout": "0.12:00:00",
+											"retry": 0,
+											"retryIntervalInSeconds": 30,
+											"secureOutput": false,
+											"secureInput": false
+										},
 										"userProperties": [],
+										"linkedServiceName": {
+											"referenceName": "AzureSqlDatabaseLS",
+											"type": "LinkedServiceReference"
+										},
 										"typeProperties": {
-											"waitTimeInSeconds": 5
+											"scripts": [
+												{
+													"type": "NonQuery",
+													"text": {
+														"value": "INSERT INTO dbo.pipeline_audit_log (\n    pipeline_name,\n    run_id,\n    table_name,\n    last_load_used,\n    latest_date,\n    rows_copied,\n    run_status\n)\nVALUES (\n    '@{pipeline().Pipeline}',\n    '@{pipeline().RunId}',\n    '@{item().table}',\n    '@{string(activity('Lookup_lastload').output.firstRow.last_load)}',\n    '@{string(activity('Lookuplatest_date').output.firstRow.latest_date)}',\n    0,\n    'Skipped_NoNewData'\n);",
+														"type": "Expression"
+													}
+												}
+											],
+											"scriptBlockExecutionTimeout": "02:00:00"
 										}
 									}
 								],
@@ -280,6 +300,42 @@
 												}
 											}
 										]
+									},
+									{
+										"name": "audit_for_success",
+										"type": "Script",
+										"dependsOn": [
+											{
+												"activity": "updating_watermarks",
+												"dependencyConditions": [
+													"Succeeded"
+												]
+											}
+										],
+										"policy": {
+											"timeout": "0.12:00:00",
+											"retry": 0,
+											"retryIntervalInSeconds": 30,
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"linkedServiceName": {
+											"referenceName": "AzureSqlDatabaseLS",
+											"type": "LinkedServiceReference"
+										},
+										"typeProperties": {
+											"scripts": [
+												{
+													"type": "NonQuery",
+													"text": {
+														"value": "@INSERT INTO dbo.pipeline_audit_log (\n    pipeline_name,\n    run_id,\n    table_name,\n    last_load_used,\n    latest_date,\n    rows_copied,\n    run_status\n)\nVALUES (\n@{pipeline().Pipeline},\n@{pipeline().RunId},\n@{item().table},\n@{activity('Lookup_lastload').output.firstRow.last_load},\n@{activity('Lookuplatest_date').output.firstRow.latest_date},\n@{activity('SQLserver_to_ADLS').output.rowsCopied},\n'Succeeded'",
+														"type": "Expression"
+													}
+												}
+											],
+											"scriptBlockExecutionTimeout": "02:00:00"
+										}
 									}
 								]
 							}
