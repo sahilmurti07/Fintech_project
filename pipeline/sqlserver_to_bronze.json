@@ -329,7 +329,7 @@
 												{
 													"type": "NonQuery",
 													"text": {
-														"value": "INSERT INTO dbo.audit_log (\n    pipeline_name,\n    run_id,\n    table_name,\n    last_load_used,\n    latest_date,\n    rows_copied,\n    run_status\n)\nVALUES (\n@{pipeline().Pipeline},\n@{pipeline().RunId},\n@{item().table},\n@{activity('Lookup_lastload').output.firstRow.last_load},\n@{activity('Lookuplatest_date').output.firstRow.latest_date},\n@{activity('SQLserver_to_ADLS').output.rowsCopied},\n'Succeeded'",
+														"value": "INSERT INTO dbo.audit_log (\n    pipeline_name,\n    run_id,\n    table_name,\n    last_load_used,\n    latest_date,\n    rows_copied,\n    run_status\n)\nVALUES (\n    '@{pipeline().Pipeline}',\n    '@{pipeline().RunId}',\n    '@{item().table}',\n    '@{activity('Lookup_lastload').output.firstRow.last_load}',\n    '@{activity('Lookuplatest_date').output.firstRow.latest_date}',\n    @{activity('SQLserver_to_ADLS').output.rowsCopied},\n    'Succeeded'\n);\n",
 														"type": "Expression"
 													}
 												}

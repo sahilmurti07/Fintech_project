@@ -232,7 +232,7 @@
 												{
 													"type": "NonQuery",
 													"text": {
-														"value": "INSERT INTO dbo.audit_log (\n    pipeline_name,\n    run_id,\n    table_name,\n    last_load_used,\n    latest_date,\n    rows_copied,\n    run_status\n)\nVALUES (\n@{pipeline().Pipeline},\n@{pipeline().RunId},\n@{item().folder},\n@{activity('Copydata_to_json_sources').output.firstRow.last_load},\nNULL,\nNULL,\n'Succeeded'",
+														"value": "INSERT INTO dbo.audit_log (\n    pipeline_name,\n    run_id,\n    table_name,\n    last_load_used,\n    latest_date,\n    rows_copied,\n    run_status\n)\nVALUES (\n    '@{pipeline().Pipeline}',\n    '@{pipeline().RunId}',\n    '@{item().folder}',\n    NULL,\n    NULL,\n    @{activity('Copydata_to_json_sources').output.rowsCopied},\n    'Succeeded'\n);\n",
 														"type": "Expression"
 													}
 												}
