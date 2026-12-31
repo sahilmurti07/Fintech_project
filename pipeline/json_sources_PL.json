@@ -51,8 +51,8 @@
 					},
 					"activities": [
 						{
-							"name": "Copydata_to_json_sources",
-							"type": "Copy",
+							"name": "Get Metadata bronze json",
+							"type": "GetMetadata",
 							"dependsOn": [],
 							"policy": {
 								"timeout": "0.12:00:00",
@@ -63,51 +63,7 @@
 							},
 							"userProperties": [],
 							"typeProperties": {
-								"source": {
-									"type": "JsonSource",
-									"storeSettings": {
-										"type": "AzureBlobFSReadSettings",
-										"recursive": true,
-										"wildcardFolderPath": {
-											"value": "@item().folder",
-											"type": "Expression"
-										},
-										"wildcardFileName": "*.json",
-										"enablePartitionDiscovery": false
-									},
-									"formatSettings": {
-										"type": "JsonReadSettings"
-									}
-								},
-								"sink": {
-									"type": "ParquetSink",
-									"storeSettings": {
-										"type": "AzureBlobFSWriteSettings"
-									},
-									"formatSettings": {
-										"type": "ParquetWriteSettings"
-									}
-								},
-								"enableStaging": false
-							},
-							"inputs": [
-								{
-									"referenceName": "Json_file_source_DS",
-									"type": "DatasetReference",
-									"parameters": {
-										"p_container": {
-											"value": "@item().container",
-											"type": "Expression"
-										},
-										"p_folder": {
-											"value": "@item().folder",
-											"type": "Expression"
-										}
-									}
-								}
-							],
-							"outputs": [
-								{
+								"dataset": {
 									"referenceName": "Parquet_json_sources_sink",
 									"type": "DatasetReference",
 									"parameters": {
@@ -116,8 +72,108 @@
 											"type": "Expression"
 										}
 									}
+								},
+								"fieldList": [
+									"childItems"
+								],
+								"storeSettings": {
+									"type": "AzureBlobFSReadSettings",
+									"enablePartitionDiscovery": false
+								},
+								"formatSettings": {
+									"type": "ParquetReadSettings"
 								}
-							]
+							}
+						},
+						{
+							"name": "If Condition1",
+							"type": "IfCondition",
+							"dependsOn": [
+								{
+									"activity": "Get Metadata bronze json",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"expression": {
+									"value": "@equals(length(activity('Get Metadata bronze json').output.childItems),0)",
+									"type": "Expression"
+								},
+								"ifTrueActivities": [
+									{
+										"name": "Copydata_to_json_sources",
+										"type": "Copy",
+										"dependsOn": [],
+										"policy": {
+											"timeout": "0.12:00:00",
+											"retry": 0,
+											"retryIntervalInSeconds": 30,
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"source": {
+												"type": "JsonSource",
+												"storeSettings": {
+													"type": "AzureBlobFSReadSettings",
+													"recursive": true,
+													"wildcardFolderPath": {
+														"value": "@item().folder",
+														"type": "Expression"
+													},
+													"wildcardFileName": "*.json",
+													"enablePartitionDiscovery": false
+												},
+												"formatSettings": {
+													"type": "JsonReadSettings"
+												}
+											},
+											"sink": {
+												"type": "ParquetSink",
+												"storeSettings": {
+													"type": "AzureBlobFSWriteSettings"
+												},
+												"formatSettings": {
+													"type": "ParquetWriteSettings"
+												}
+											},
+											"enableStaging": false
+										},
+										"inputs": [
+											{
+												"referenceName": "Json_file_source_DS",
+												"type": "DatasetReference",
+												"parameters": {
+													"p_container": {
+														"value": "@item().container",
+														"type": "Expression"
+													},
+													"p_folder": {
+														"value": "@item().folder",
+														"type": "Expression"
+													}
+												}
+											}
+										],
+										"outputs": [
+											{
+												"referenceName": "Parquet_json_sources_sink",
+												"type": "DatasetReference",
+												"parameters": {
+													"p_folder": {
+														"value": "@item().folder",
+														"type": "Expression"
+													}
+												}
+											}
+										]
+									}
+								]
+							}
 						}
 					]
 				}
