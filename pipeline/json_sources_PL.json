@@ -78,6 +78,7 @@
 								],
 								"storeSettings": {
 									"type": "AzureBlobFSReadSettings",
+									"recursive": true,
 									"enablePartitionDiscovery": false
 								},
 								"formatSettings": {
@@ -102,6 +103,37 @@
 									"value": "@equals(length(activity('Get Metadata bronze json').output.childItems),0)",
 									"type": "Expression"
 								},
+								"ifFalseActivities": [
+									{
+										"name": "Script_json_skipped",
+										"type": "Script",
+										"dependsOn": [],
+										"policy": {
+											"timeout": "0.12:00:00",
+											"retry": 0,
+											"retryIntervalInSeconds": 30,
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"linkedServiceName": {
+											"referenceName": "AzureSqlDatabaseLS",
+											"type": "LinkedServiceReference"
+										},
+										"typeProperties": {
+											"scripts": [
+												{
+													"type": "NonQuery",
+													"text": {
+														"value": "INSERT INTO dbo.pipeline_audit_log (\n    pipeline_name,\n    run_id,\n    table_name,\n    last_load_used,\n    latest_date,\n    rows_copied,\n    run_status\n)\nVALUES (\n    '@{pipeline().Pipeline}',\n    '@{pipeline().RunId}',\n    '@{item().folder}',\n    NULL,\n    NULL,\n    0,\n    'Skipped_AlreadyExists'\n);\n",
+														"type": "Expression"
+													}
+												}
+											],
+											"scriptBlockExecutionTimeout": "02:00:00"
+										}
+									}
+								],
 								"ifTrueActivities": [
 									{
 										"name": "Copydata_to_json_sources",
@@ -171,6 +203,42 @@
 												}
 											}
 										]
+									},
+									{
+										"name": "Script_json_succeed",
+										"type": "Script",
+										"dependsOn": [
+											{
+												"activity": "Copydata_to_json_sources",
+												"dependencyConditions": [
+													"Succeeded"
+												]
+											}
+										],
+										"policy": {
+											"timeout": "0.12:00:00",
+											"retry": 0,
+											"retryIntervalInSeconds": 30,
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"linkedServiceName": {
+											"referenceName": "AzureSqlDatabaseLS",
+											"type": "LinkedServiceReference"
+										},
+										"typeProperties": {
+											"scripts": [
+												{
+													"type": "NonQuery",
+													"text": {
+														"value": "INSERT INTO dbo.audit_log (\n    pipeline_name,\n    run_id,\n    table_name,\n    last_load_used,\n    latest_date,\n    rows_copied,\n    run_status\n)\nVALUES (\n@{pipeline().Pipeline},\n@{pipeline().RunId},\n@{item().table},\n@{activity('Copydata_to_json_sources').output.firstRow.last_load},\nNULL,\nNULL,\n'Succeeded'",
+														"type": "Expression"
+													}
+												}
+											],
+											"scriptBlockExecutionTimeout": "02:00:00"
+										}
 									}
 								]
 							}
