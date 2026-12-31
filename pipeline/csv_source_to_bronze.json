@@ -125,7 +125,7 @@
 												{
 													"type": "NonQuery",
 													"text": {
-														"value": "INSERT INTO dbo.pipeline_audit_log (\n    pipeline_name,\n    run_id,\n    table_name,\n    last_load_used,\n    latest_date,\n    rows_copied,\n    run_status\n)\nVALUES (\n    '@{pipeline().Pipeline}',\n    '@{pipeline().RunId}',\n    '@{item().folder}',\n    NULL,\n    NULL,\n    0,\n    'Skipped_AlreadyExists'\n);\n",
+														"value": "INSERT INTO dbo.audit_log (\n    pipeline_name,\n    run_id,\n    table_name,\n    last_load_used,\n    latest_date,\n    rows_copied,\n    run_status\n)\nVALUES (\n    '@{pipeline().Pipeline}',\n    '@{pipeline().RunId}',\n    '@{item().folder}',\n    NULL,\n    NULL,\n    0,\n    'Skipped_AlreadyExists'\n);\n",
 														"type": "Expression"
 													}
 												}
@@ -240,7 +240,7 @@
 												{
 													"type": "NonQuery",
 													"text": {
-														"value": "INSERT INTO dbo.pipeline_audit_log (\n    pipeline_name,\n    run_id,\n    table_name,\n    last_load_used,\n    latest_date,\n    rows_copied,\n    run_status\n)\nVALUES (\n    '@{pipeline().Pipeline}',\n    '@{pipeline().RunId}',\n    '@{item().folder}',\n    NULL,\n    NULL,\n    @{activity('Copydata_csv_source_files').output.rowsCopied},\n    'Succeeded'\n);\n",
+														"value": "INSERT INTO dbo.audit_log (\n    pipeline_name,\n    run_id,\n    table_name,\n    last_load_used,\n    latest_date,\n    rows_copied,\n    run_status\n)\nVALUES (\n    '@{pipeline().Pipeline}',\n    '@{pipeline().RunId}',\n    '@{item().folder}',\n    NULL,\n    NULL,\n    @{activity('Copydata_csv_source_files').output.rowsCopied},\n    'Succeeded'\n);\n",
 														"type": "Expression"
 													}
 												}
